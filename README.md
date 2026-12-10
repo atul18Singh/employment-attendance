@@ -1,11 +1,37 @@
-<div align="center">
+# Meridian Attendance — Employee Attendance Management System
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Enterprise web application for employee attendance tracking, shift scheduling (including overnight shifts), leave management, immutable audit trails, and CSV/Excel/PDF reporting.
 
-  <h1>Built with AI Studio</h2>
+## Architecture & Stack
+- **Frontend**: Angular 21 (Zoneless Standalone Components), Angular Material Icons, Tailwind CSS v4 (Light & Dark mode), Chart.js
+- **Backend**: Node.js + Express.js (`/api/time`, `/api/attendance/calculate`, `/api/reports/export`, `/api/health`)
+- **Database & Auth**: Firebase Firestore + Firebase Authentication (Google Sign-In) with strict Firestore Security Rules (`firestore.rules`)
+- **Exports**: Server-side CSV & Excel (`.xlsx` via `exceljs`), formatted PDF reports (`jspdf` + `jspdf-autotable`)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Local Development
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Ensure `firebase-applet-config.json` is present in the project root with your provisioned Firebase project and Firestore database ID.
+3. Start the full-stack development server on port `3000`:
+   ```bash
+   npm run dev
+   ```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Security & Firestore Rules
+- Rules are defined in `firestore.rules` and schema contracts in `firebase-blueprint.json`.
+- Lint rules:
+  ```bash
+  npx eslint firestore.rules
+  ```
+- Run unit & security specification checks:
+  ```bash
+  npx vitest run firestore.rules.test.ts
+  ```
 
-</div>
+## Production Build & Deployment
+```bash
+npm run build
+npm run serve:ssr:app
+```

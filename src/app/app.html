@@ -1,0 +1,275 @@
+@if (!authStore.authReady()) {
+  <div class="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+    <div class="text-center space-y-3">
+      <div class="w-10 h-10 mx-auto rounded-lg bg-[#0F294A] dark:bg-blue-700 text-white flex items-center justify-center animate-pulse">
+        <mat-icon>schedule</mat-icon>
+      </div>
+      <p class="text-sm font-medium text-slate-600 dark:text-slate-400">
+        Loading Meridian Attendance...
+      </p>
+    </div>
+  </div>
+} @else if (!authStore.isAuthenticated()) {
+  <app-login-view />
+} @else {
+  <div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex">
+    <!-- Mobile Drawer Backdrop -->
+    @if (mobileSidebarOpen()) {
+      <button
+        type="button"
+        aria-label="Close navigation menu"
+        (click)="mobileSidebarOpen.set(false)"
+        class="fixed inset-0 z-30 bg-slate-950/60 lg:hidden cursor-pointer"
+      ></button>
+    }
+
+    <!-- Sidebar Navigation -->
+    <aside
+      class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#0F294A] dark:bg-slate-900 border-r border-slate-800/40 dark:border-slate-800 text-white flex flex-col transition-transform duration-200"
+      [class]="mobileSidebarOpen() ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    >
+      <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between">
+        <a routerLink="/dashboard" class="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center">
+            <mat-icon class="text-[18px]! w-[18px]! h-[18px]! leading-[18px]!">schedule</mat-icon>
+          </div>
+          <span class="font-display text-base font-bold tracking-tight text-white">
+            Meridian
+          </span>
+        </a>
+        <button
+          type="button"
+          (click)="mobileSidebarOpen.set(false)"
+          class="lg:hidden p-1 rounded-md text-slate-300 hover:text-white cursor-pointer"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <nav class="flex-1 px-3 py-5 space-y-1">
+        @for (item of visibleNavItems(); track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="bg-white/15 text-white font-semibold"
+            class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap"
+          >
+            <mat-icon class="text-[19px]! w-5! h-5! leading-5!">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="p-4 border-t border-white/10 space-y-3">
+        @if (authStore.actualRole() === 'admin' && store.departments().length === 0 && !store.seeding()) {
+          <button
+            type="button"
+            (click)="store.seedDemoData()"
+            class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition-colors cursor-pointer"
+          >
+            <mat-icon class="text-[16px]! w-4! h-4! leading-4!">dataset</mat-icon>
+            <span>Initialize Sample Data</span>
+          </button>
+        }
+
+        <div class="text-xs text-slate-300 space-y-0.5">
+          <p class="font-semibold text-white truncate">{{ store.officeConfig()?.companyName || 'Meridian Technologies' }}</p>
+          <p class="text-[11px] text-blue-200">
+            Role: {{ formatRoleLabel(authStore.activeRole()) }}
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            (click)="mobileSidebarOpen.set(true)"
+            class="lg:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+          >
+            <mat-icon class="text-[20px]! w-5! h-5! leading-5!">menu</mat-icon>
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+              {{ currentPageTitle() }}
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Theme Toggle -->
+          <button
+            type="button"
+            (click)="toggleTheme()"
+            [title]="themeStore.label()"
+            class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+          >
+            <mat-icon class="text-[19px]! w-5! h-5! leading-5!">{{
+              themeStore.isDark() ? 'light_mode' : 'dark_mode'
+            }}</mat-icon>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="relative">
+            <button
+              type="button"
+              (click)="notificationsOpen.set(!notificationsOpen()); profileMenuOpen.set(false)"
+              class="relative p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+            >
+              <mat-icon class="text-[19px]! w-5! h-5! leading-5!">notifications</mat-icon>
+              @if (store.unreadNotificationsCount() > 0) {
+                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-mono font-bold flex items-center justify-center">
+                  {{ store.unreadNotificationsCount() }}
+                </span>
+              }
+            </button>
+
+            @if (notificationsOpen()) {
+              <div class="absolute right-0 mt-2 w-80 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">Notifications</span>
+                  @if (store.unreadNotificationsCount() > 0) {
+                    <button
+                      type="button"
+                      (click)="store.markAllNotificationsRead()"
+                      class="text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      Mark all read
+                    </button>
+                  }
+                </div>
+                <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  @if (store.notifications().length === 0) {
+                    <p class="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                      No notifications right now.
+                    </p>
+                  } @else {
+                    @for (n of store.notifications().slice(0, 8); track n.id) {
+                      <button
+                        type="button"
+                        (click)="store.markNotificationRead(n.id)"
+                        class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                        [class]="n.isRead ? 'opacity-70' : ''"
+                      >
+                        <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ n.title }}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">{{ n.message }}</p>
+                      </button>
+                    }
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Profile Dropdown -->
+          <div class="relative">
+            <button
+              type="button"
+              (click)="profileMenuOpen.set(!profileMenuOpen()); notificationsOpen.set(false)"
+              class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <img
+                [src]="authStore.profile()?.photoUrl || '/src/assets/images/avatar_engineering_lead_1796374505212.jpg'"
+                [alt]="authStore.profile()?.displayName || 'User avatar'"
+                referrerpolicy="no-referrer"
+                class="w-7 h-7 rounded-full object-cover bg-slate-200"
+              />
+              <div class="hidden sm:block text-left">
+                <p class="text-xs font-semibold text-slate-900 dark:text-white leading-tight max-w-[140px] truncate">
+                  {{ authStore.profile()?.displayName }}
+                </p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                  {{ formatRoleLabel(authStore.activeRole()) }}
+                </p>
+              </div>
+              <mat-icon class="text-[18px]! w-[18px]! h-[18px]! leading-[18px]! text-slate-400">expand_more</mat-icon>
+            </button>
+
+            @if (profileMenuOpen()) {
+              <div class="absolute right-0 mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 p-2">
+                <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                  <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                    {{ authStore.profile()?.displayName }}
+                  </p>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {{ authStore.profile()?.email }}
+                  </p>
+                </div>
+
+                @if (authStore.actualRole() === 'admin') {
+                  <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 space-y-1.5">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      Preview Workspace Role
+                    </p>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button
+                        type="button"
+                        (click)="switchPreviewRole(null)"
+                        class="px-2 py-1 rounded text-[11px] font-medium cursor-pointer"
+                        [class]="authStore.activeRole() === 'admin' ? 'bg-[#0F294A] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                      >
+                        Admin
+                      </button>
+                      <button
+                        type="button"
+                        (click)="switchPreviewRole('hr_manager')"
+                        class="px-2 py-1 rounded text-[11px] font-medium cursor-pointer"
+                        [class]="authStore.activeRole() === 'hr_manager' ? 'bg-[#0F294A] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                      >
+                        HR
+                      </button>
+                      <button
+                        type="button"
+                        (click)="switchPreviewRole('employee')"
+                        class="px-2 py-1 rounded text-[11px] font-medium cursor-pointer"
+                        [class]="authStore.activeRole() === 'employee' ? 'bg-[#0F294A] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                      >
+                        Staff
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <button
+                  type="button"
+                  (click)="authStore.signOutUser(); profileMenuOpen.set(false)"
+                  class="mt-1 w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                >
+                  <mat-icon class="text-[16px]! w-4! h-4! leading-4!">logout</mat-icon>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  @if (store.toastMessage(); as toast) {
+    <div
+      class="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2.5"
+      [class]="
+        toast.type === 'error'
+          ? 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-900 text-red-800 dark:text-red-200'
+          : toast.type === 'success'
+            ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-200'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100'
+      "
+    >
+      <mat-icon class="text-[18px]! w-[18px]! h-[18px]! leading-[18px]!">
+        {{ toast.type === 'error' ? 'error_outline' : toast.type === 'success' ? 'check_circle' : 'info' }}
+      </mat-icon>
+      <span>{{ toast.text }}</span>
+    </div>
+  }
+}

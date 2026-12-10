@@ -1,0 +1,341 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account with RBAC role assignment and linked employee identifier.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "hr_manager", "employee"] },
+        "employeeId": { "type": "string", "maxLength": 64 },
+        "themePreference": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "photoUrl", "role", "employeeId", "themePreference", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Complete employee profile including contact PII, department, shift assignment, and leave balances.",
+      "type": "object",
+      "properties": {
+        "employeeCode": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "joiningDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["active", "inactive", "on_leave"] },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shiftName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "leaveBalance": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employeeCode",
+        "fullName",
+        "photoUrl",
+        "email",
+        "phone",
+        "departmentId",
+        "departmentName",
+        "designation",
+        "joiningDate",
+        "status",
+        "shiftId",
+        "shiftName",
+        "userId",
+        "leaveBalance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmployeePublic": {
+      "title": "EmployeePublic",
+      "description": "Non-PII directory projection for staff roster and live workspace visibility.",
+      "type": "object",
+      "properties": {
+        "employeeCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "inactive", "on_leave"] },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shiftName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "isPublicDirectory": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeCode", "fullName", "photoUrl", "departmentId", "departmentName", "designation", "status", "shiftId", "shiftName", "userId", "isPublicDirectory", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Organizational department with assigned manager.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "managerId": { "type": "string", "maxLength": 64 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "managerId", "managerName", "description", "isActive", "createdAt", "updatedAt"]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "Work shift schedule supporting overnight shifts, breaks, and grace period.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "startTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+        "endTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+        "graceMinutes": { "type": "integer" },
+        "breakMinutes": { "type": "integer" },
+        "isOvernight": { "type": "boolean" },
+        "workingDays": { "type": "array" },
+        "isDefault": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "startTime", "endTime", "graceMinutes", "breakMinutes", "isOvernight", "workingDays", "isDefault", "isActive", "createdAt", "updatedAt"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Configured public or company holiday excluded from absence calculations.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "type": { "type": "string", "enum": ["public", "company", "optional"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "date", "type", "description", "isActive", "createdAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance log per employee keyed deterministically as employeeId_date.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shiftName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "clockInAt": { "type": "string", "format": "date-time" },
+        "clockOutAt": { "type": "string", "format": "date-time" },
+        "clockInTimeStr": { "type": "string", "maxLength": 16 },
+        "clockOutTimeStr": { "type": "string", "maxLength": 16 },
+        "totalWorkingMinutes": { "type": "number" },
+        "breakMinutes": { "type": "number" },
+        "lateMinutes": { "type": "number" },
+        "earlyDepartureMinutes": { "type": "number" },
+        "overtimeMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["present", "late", "half_day", "absent", "on_leave", "holiday"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "isModifiedByAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employeeId",
+        "userId",
+        "employeeName",
+        "departmentId",
+        "departmentName",
+        "shiftId",
+        "shiftName",
+        "date",
+        "clockInAt",
+        "clockOutAt",
+        "clockInTimeStr",
+        "clockOutTimeStr",
+        "totalWorkingMinutes",
+        "breakMinutes",
+        "lateMinutes",
+        "earlyDepartureMinutes",
+        "overtimeMinutes",
+        "status",
+        "notes",
+        "isModifiedByAdmin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceAudit": {
+      "title": "AttendanceAudit",
+      "description": "Immutable audit trail recording attendance clock events and administrative overrides.",
+      "type": "object",
+      "properties": {
+        "attendanceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "action": { "type": "string", "enum": ["clock_in", "clock_out", "admin_edit", "admin_create"] },
+        "changedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "changedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "changedByRole": { "type": "string", "enum": ["admin", "hr_manager", "employee"] },
+        "previousStatus": { "type": "string", "maxLength": 32 },
+        "newStatus": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["attendanceId", "employeeId", "employeeName", "date", "action", "changedByUid", "changedByName", "changedByRole", "previousStatus", "newStatus", "reason", "timestamp"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Employee leave application with approval workflow and optional supporting document metadata.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "leaveType": { "type": "string", "enum": ["casual", "sick", "earned", "unpaid"] },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "daysCount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentDataUrl": { "type": "string", "maxLength": 250000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "cancelled"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "reviewComment": { "type": "string", "maxLength": 500 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employeeId",
+        "userId",
+        "employeeName",
+        "departmentId",
+        "departmentName",
+        "leaveType",
+        "startDate",
+        "endDate",
+        "daysCount",
+        "reason",
+        "attachmentName",
+        "attachmentDataUrl",
+        "status",
+        "reviewedByUid",
+        "reviewedByName",
+        "reviewComment",
+        "reviewedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification targeted to a user or administrative role.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "category": { "type": "string", "enum": ["leave", "attendance", "system"] },
+        "isRead": { "type": "boolean" },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "title", "message", "category", "isRead", "relatedId", "createdAt"]
+    },
+    "OfficeConfig": {
+      "title": "OfficeConfig",
+      "description": "Global office working hours, grace period, break, and overtime configuration.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "defaultShiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "defaultStartTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+        "defaultEndTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$" },
+        "gracePeriodMinutes": { "type": "integer" },
+        "breakDurationMinutes": { "type": "integer" },
+        "standardWorkHours": { "type": "number" },
+        "overtimeThresholdMinutes": { "type": "integer" },
+        "isConfig": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyName",
+        "defaultShiftId",
+        "defaultStartTime",
+        "defaultEndTime",
+        "gracePeriodMinutes",
+        "breakDurationMinutes",
+        "standardWorkHours",
+        "overtimeThresholdMinutes",
+        "isConfig",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User authentication profile and role."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Private employee records with PII."
+    },
+    "/employeePublic/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeePublic" },
+      "description": "Public staff roster projection without PII."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Company departments and assigned managers."
+    },
+    "/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/Shift" },
+      "description": "Configurable work shifts."
+    },
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Configured company and public holidays."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Daily attendance records keyed by employeeId_date."
+    },
+    "/attendanceAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/AttendanceAudit" },
+      "description": "Immutable attendance audit log."
+    },
+    "/leaveRequests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Employee leave applications and approval workflow."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User and role notifications."
+    },
+    "/officeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/OfficeConfig" },
+      "description": "Global office working hours configuration."
+    }
+  }
+}
